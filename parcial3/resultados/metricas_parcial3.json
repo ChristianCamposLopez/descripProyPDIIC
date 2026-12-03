@@ -1,0 +1,512 @@
+{
+  "baja_1": {
+    "archivo": "00a3fc0e-64cc-4e35-ac2f-aef04fda9b22___Mary_HL 9177.JPG",
+    "tier": "principal",
+    "complejidad": "Complejidad Baja",
+    "clase": "Raspberry___healthy",
+    "especie": "Raspberry (Sana)",
+    "p2_canny": {
+      "area_pct": 42.99,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.4292,
+      "fisher_ab": 6.117,
+      "time_ms": 1.8
+    },
+    "p2_otsu_a": {
+      "area_pct": 38.8,
+      "holes": 3,
+      "components": 1,
+      "circularity": 0.5619,
+      "fisher_ab": 12.435,
+      "time_ms": 1.3,
+      "T_star": 121
+    },
+    "p2_kmeans_lab": {
+      "area_pct": 33.84,
+      "holes": 17,
+      "components": 2,
+      "circularity": 0.2175,
+      "fisher_ab": 2.512,
+      "time_ms": 71.1
+    },
+    "textura_A_raw": {
+      "area_pct": 45.23,
+      "holes": 2,
+      "components": 1,
+      "circularity": 0.5314,
+      "fisher_ab": 5.195,
+      "time_ms": 34.4
+    },
+    "textura_A_refined": {
+      "area_pct": 46.02,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.5337,
+      "fisher_ab": 4.804,
+      "time_ms": 35.1
+    },
+    "textura_B_raw": {
+      "area_pct": 43.91,
+      "holes": 7,
+      "components": 2,
+      "circularity": 0.5261,
+      "fisher_ab": 4.404,
+      "time_ms": 116.4
+    },
+    "textura_B_refined": {
+      "area_pct": 47.1,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.5354,
+      "fisher_ab": 4.385,
+      "time_ms": 117.3
+    },
+    "esquema_mejorado": {
+      "nombre": "Esquema Mejorado (Baja)",
+      "area_pct": 39.55,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.6043,
+      "fisher_ab": 11.713,
+      "time_ms": 1.2,
+      "parametros": {
+        "mediana": 3,
+        "gaussiano": "5x5, sigma=1.0",
+        "otsu_a_T": 121,
+        "otsu_S_T": 95,
+        "guarda_a": 138,
+        "morfologia": "elipse 5x5 (open+close+fill)"
+      }
+    }
+  },
+  "media_1": {
+    "archivo": "004175d8-dc74-4285-8401-3cc9565730bb___FAM_B.Rot 0626.JPG",
+    "tier": "principal",
+    "complejidad": "Complejidad Media",
+    "clase": "Grape___Black_rot",
+    "especie": "Grape (Black Rot)",
+    "p2_canny": {
+      "area_pct": 51.11,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.5025,
+      "fisher_ab": 5.277,
+      "time_ms": 1.1
+    },
+    "p2_otsu_a": {
+      "area_pct": 44.86,
+      "holes": 6,
+      "components": 1,
+      "circularity": 0.4285,
+      "fisher_ab": 11.799,
+      "time_ms": 1.0,
+      "T_star": 118
+    },
+    "p2_kmeans_lab": {
+      "area_pct": 37.81,
+      "holes": 3,
+      "components": 11,
+      "circularity": 0.1459,
+      "fisher_ab": 2.772,
+      "time_ms": 75.1
+    },
+    "textura_A_raw": {
+      "area_pct": 48.55,
+      "holes": 33,
+      "components": 1,
+      "circularity": 0.57,
+      "fisher_ab": 1.9,
+      "time_ms": 38.7
+    },
+    "textura_A_refined": {
+      "area_pct": 54.61,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.5866,
+      "fisher_ab": 4.09,
+      "time_ms": 39.4
+    },
+    "textura_B_raw": {
+      "area_pct": 38.35,
+      "holes": 17,
+      "components": 7,
+      "circularity": 0.5728,
+      "fisher_ab": 0.407,
+      "time_ms": 113.6
+    },
+    "textura_B_refined": {
+      "area_pct": 55.93,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.5784,
+      "fisher_ab": 3.653,
+      "time_ms": 114.4
+    },
+    "esquema_mejorado": {
+      "nombre": "Esquema Mejorado (Media)",
+      "area_pct": 47.26,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.5153,
+      "fisher_ab": 9.785,
+      "time_ms": 49.7,
+      "parametros": {
+        "bilateral": "d=7, sc=50.0, ss=50.0",
+        "clahe_L": "clip=2.0, grid=8x8",
+        "textura_1er_orden": "win=9, L=32 (E, R)",
+        "kmeans": "K=3, vector=[a*, b*, S, E, R]",
+        "pesos": {
+          "a": 1.6,
+          "b": 1.2,
+          "S": 1.4,
+          "entropia": 0.7,
+          "suavidad_R": 0.5
+        },
+        "morfologia": "elipse 5x5 (open + 2x close + fill)"
+      }
+    }
+  },
+  "alta_1": {
+    "archivo": "00a20f6f-e8bd-4453-9e25-36ea70feb626___RS_GLSp 4655.JPG",
+    "tier": "principal",
+    "complejidad": "Complejidad Alta",
+    "clase": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+    "especie": "Corn (Gray Leaf Spot)",
+    "p2_canny": {
+      "area_pct": 85.05,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.7254,
+      "fisher_ab": 2.37,
+      "time_ms": 0.9
+    },
+    "p2_otsu_a": {
+      "area_pct": 40.31,
+      "holes": 26,
+      "components": 5,
+      "circularity": 0.0834,
+      "fisher_ab": 2.164,
+      "time_ms": 0.7,
+      "T_star": 122
+    },
+    "p2_kmeans_lab": {
+      "area_pct": 54.93,
+      "holes": 14,
+      "components": 17,
+      "circularity": 0.0785,
+      "fisher_ab": 0.003,
+      "time_ms": 47.9
+    },
+    "textura_A_raw": {
+      "area_pct": 66.2,
+      "holes": 15,
+      "components": 1,
+      "circularity": 0.433,
+      "fisher_ab": 5.146,
+      "time_ms": 47.3
+    },
+    "textura_A_refined": {
+      "area_pct": 67.13,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.6149,
+      "fisher_ab": 6.236,
+      "time_ms": 48.0
+    },
+    "textura_B_raw": {
+      "area_pct": 63.76,
+      "holes": 13,
+      "components": 5,
+      "circularity": 0.3612,
+      "fisher_ab": 3.789,
+      "time_ms": 74.7
+    },
+    "textura_B_refined": {
+      "area_pct": 64.86,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.4998,
+      "fisher_ab": 4.998,
+      "time_ms": 75.5
+    },
+    "esquema_mejorado": {
+      "nombre": "Esquema Mejorado (Alta)",
+      "area_pct": 62.75,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.6575,
+      "fisher_ab": 6.967,
+      "time_ms": 260.5,
+      "parametros": {
+        "bilateral": "d=9, sc=65.0, ss=65.0",
+        "clahe_L": "clip=2.5, grid=8x8",
+        "textura_GLCM": "win=9, L=16, d=1, ang=0/45/90/135",
+        "kmeans": "K=3, vector=[a*, b*, S, E_GLCM, IDM]",
+        "pesos": {
+          "a": 1.5,
+          "b": 1.3,
+          "S": 1.5,
+          "entropia_GLCM": 0.8,
+          "homogeneidad_IDM": 0.6
+        },
+        "grabcut": "trimap=11x11, iter=5"
+      }
+    }
+  },
+  "baja_2": {
+    "archivo": "00fc2ee5-729f-4757-8aeb-65c3355874f2___RS_HL 1864.JPG",
+    "tier": "adicional",
+    "complejidad": "Complejidad Baja",
+    "clase": "Potato___healthy",
+    "especie": "Potato (Sana)",
+    "p2_canny": {
+      "area_pct": 56.45,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.5873,
+      "fisher_ab": 14.71,
+      "time_ms": 1.0
+    },
+    "p2_otsu_a": {
+      "area_pct": 53.95,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.7563,
+      "fisher_ab": 29.214,
+      "time_ms": 0.8,
+      "T_star": 122
+    },
+    "p2_kmeans_lab": {
+      "area_pct": 36.04,
+      "holes": 17,
+      "components": 9,
+      "circularity": 0.1023,
+      "fisher_ab": 1.694,
+      "time_ms": 54.0
+    },
+    "textura_A_raw": {
+      "area_pct": 58.44,
+      "holes": 14,
+      "components": 2,
+      "circularity": 0.7244,
+      "fisher_ab": 8.4,
+      "time_ms": 34.5
+    },
+    "textura_A_refined": {
+      "area_pct": 59.17,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.7565,
+      "fisher_ab": 10.618,
+      "time_ms": 35.1
+    },
+    "textura_B_raw": {
+      "area_pct": 56.89,
+      "holes": 27,
+      "components": 11,
+      "circularity": 0.3565,
+      "fisher_ab": 2.842,
+      "time_ms": 117.8
+    },
+    "textura_B_refined": {
+      "area_pct": 60.89,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.5677,
+      "fisher_ab": 6.787,
+      "time_ms": 118.5
+    },
+    "esquema_mejorado": {
+      "nombre": "Esquema Mejorado (Baja)",
+      "area_pct": 54.52,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.7661,
+      "fisher_ab": 26.046,
+      "time_ms": 1.2,
+      "parametros": {
+        "mediana": 3,
+        "gaussiano": "5x5, sigma=1.0",
+        "otsu_a_T": 122,
+        "otsu_S_T": 83,
+        "guarda_a": 138,
+        "morfologia": "elipse 5x5 (open+close+fill)"
+      }
+    }
+  },
+  "media_2": {
+    "archivo": "00075aa8-d81a-4184-8541-b692b78d398a___FREC_Scab 3335.JPG",
+    "tier": "adicional",
+    "complejidad": "Complejidad Media",
+    "clase": "Apple___Apple_scab",
+    "especie": "Apple (Scab)",
+    "p2_canny": {
+      "area_pct": 3.86,
+      "holes": 0,
+      "components": 8,
+      "circularity": 0.0231,
+      "fisher_ab": 0.281,
+      "time_ms": 1.0
+    },
+    "p2_otsu_a": {
+      "area_pct": 59.5,
+      "holes": 2,
+      "components": 1,
+      "circularity": 0.6789,
+      "fisher_ab": 18.547,
+      "time_ms": 0.7,
+      "T_star": 121
+    },
+    "p2_kmeans_lab": {
+      "area_pct": 71.39,
+      "holes": 1,
+      "components": 3,
+      "circularity": 0.6267,
+      "fisher_ab": 2.372,
+      "time_ms": 49.3
+    },
+    "textura_A_raw": {
+      "area_pct": 61.42,
+      "holes": 38,
+      "components": 5,
+      "circularity": 0.4519,
+      "fisher_ab": 2.172,
+      "time_ms": 39.3
+    },
+    "textura_A_refined": {
+      "area_pct": 68.69,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.6655,
+      "fisher_ab": 6.315,
+      "time_ms": 40.2
+    },
+    "textura_B_raw": {
+      "area_pct": 53.03,
+      "holes": 46,
+      "components": 14,
+      "circularity": 0.4555,
+      "fisher_ab": 0.743,
+      "time_ms": 80.1
+    },
+    "textura_B_refined": {
+      "area_pct": 66.86,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.5238,
+      "fisher_ab": 8.148,
+      "time_ms": 80.8
+    },
+    "esquema_mejorado": {
+      "nombre": "Esquema Mejorado (Media)",
+      "area_pct": 60.21,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.7177,
+      "fisher_ab": 19.494,
+      "time_ms": 39.5,
+      "parametros": {
+        "bilateral": "d=7, sc=50.0, ss=50.0",
+        "clahe_L": "clip=2.0, grid=8x8",
+        "textura_1er_orden": "win=9, L=32 (E, R)",
+        "kmeans": "K=3, vector=[a*, b*, S, E, R]",
+        "pesos": {
+          "a": 1.6,
+          "b": 1.2,
+          "S": 1.4,
+          "entropia": 0.7,
+          "suavidad_R": 0.5
+        },
+        "morfologia": "elipse 5x5 (open + 2x close + fill)"
+      }
+    }
+  },
+  "alta_2": {
+    "archivo": "0112c6b2-72cd-402b-89cd-ca052983403e___RS_L.Scorch 1161.JPG",
+    "tier": "adicional",
+    "complejidad": "Complejidad Alta",
+    "clase": "Strawberry___Leaf_scorch",
+    "especie": "Strawberry (Leaf Scorch)",
+    "p2_canny": {
+      "area_pct": 42.67,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.2968,
+      "fisher_ab": 4.817,
+      "time_ms": 0.7
+    },
+    "p2_otsu_a": {
+      "area_pct": 38.53,
+      "holes": 17,
+      "components": 2,
+      "circularity": 0.4433,
+      "fisher_ab": 11.897,
+      "time_ms": 0.8,
+      "T_star": 119
+    },
+    "p2_kmeans_lab": {
+      "area_pct": 50.01,
+      "holes": 3,
+      "components": 2,
+      "circularity": 0.3994,
+      "fisher_ab": 3.641,
+      "time_ms": 42.1
+    },
+    "textura_A_raw": {
+      "area_pct": 54.08,
+      "holes": 26,
+      "components": 5,
+      "circularity": 0.3645,
+      "fisher_ab": 1.268,
+      "time_ms": 34.2
+    },
+    "textura_A_refined": {
+      "area_pct": 58.32,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.4639,
+      "fisher_ab": 2.407,
+      "time_ms": 34.8
+    },
+    "textura_B_raw": {
+      "area_pct": 35.31,
+      "holes": 17,
+      "components": 16,
+      "circularity": 0.2967,
+      "fisher_ab": 1.224,
+      "time_ms": 106.4
+    },
+    "textura_B_refined": {
+      "area_pct": 44.29,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.3739,
+      "fisher_ab": 3.813,
+      "time_ms": 107.2
+    },
+    "esquema_mejorado": {
+      "nombre": "Esquema Mejorado (Alta)",
+      "area_pct": 41.81,
+      "holes": 0,
+      "components": 1,
+      "circularity": 0.5284,
+      "fisher_ab": 9.963,
+      "time_ms": 253.9,
+      "parametros": {
+        "bilateral": "d=9, sc=65.0, ss=65.0",
+        "clahe_L": "clip=2.5, grid=8x8",
+        "textura_GLCM": "win=9, L=16, d=1, ang=0/45/90/135",
+        "kmeans": "K=3, vector=[a*, b*, S, E_GLCM, IDM]",
+        "pesos": {
+          "a": 1.5,
+          "b": 1.3,
+          "S": 1.5,
+          "entropia_GLCM": 0.8,
+          "homogeneidad_IDM": 0.6
+        },
+        "grabcut": "trimap=11x11, iter=5"
+      }
+    }
+  }
+}

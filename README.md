@@ -59,6 +59,28 @@ descripProyPDIIC/
 │   ├── reporte_parcial2.pdf         ← Reporte detallado de Parcial 2
 │   └── reporte_parcial2.tex         ← Código fuente LaTeX del reporte
 │
+├── parcial3/                        ← TERCER PARCIAL: Mejora de segmentación y texturas
+│   ├── muestras/                    ← 6 muestras representativas locales (2 por complejidad)
+│   ├── presentacion/                ← Presentaciones requeridas (Beamer PDF + PowerPoint)
+│   │   ├── presentacion_parcial3.pdf
+│   │   ├── presentacion_parcial3.tex
+│   │   ├── generar_pptx.py
+│   │   └── Presentacion_Tercer_Parcial_Segmentacion_Texturas.pptx
+│   ├── resultados/                  ← Comparativas, mapas de textura, diagramas y métricas
+│   │   ├── comparaciones/           ← Paneles 2x4 por caso y comparativas globales
+│   │   ├── diagramas/               ← Diagramas de flujo (Baja, Media, Alta, Texturas A/B)
+│   │   ├── graficas/                ← Evaluación cuantitativa (Huecos y Fisher)
+│   │   ├── texturas/                ← Mapas visuales de descriptores 1er y 2do orden
+│   │   └── metricas_parcial3.json
+│   ├── src/                         ← Código modular (Texturas A/B y esquemas híbridos)
+│   │   ├── texture.py               ← Descriptores 1er orden y GLCM 2do orden + K-Means
+│   │   ├── schemes.py               ← Esquemas mejorados por complejidad y métricas
+│   │   ├── flowcharts.py            ← Diagramas de flujo con parámetros
+│   │   ├── visualization.py         ← Mapas de textura, comparativas y gráficas
+│   │   └── main.py                  ← Pipeline CLI del Parcial 3
+│   └── tests/
+│       └── verificar_texturas.py    ← Verificación exacta vs implementación ingenua
+│
 ├── scripts/                         ← Utilidades generales
 │   └── download_dataset.py          ← Descarga del dataset desde Kaggle
 ├── pyproject.toml                   ← Configuración de dependencias (Hatch + UV)
@@ -103,13 +125,28 @@ uv run python3 -m parcial1.src.main --dataset dataset --salida parcial1/resultad
 uv run python3 -m parcial2.src.main --salida parcial2/resultados
 ```
 
-### 5. Compilar Reportes en LaTeX
+### 5. Ejecutar Parcial 3 — Texturas (1er y 2do Orden) y Esquemas Mejorados
+```bash
+# Verificar exactitud numérica de descriptores de textura (error < 1e-8)
+python -m parcial3.tests.verificar_texturas
+
+# Ejecutar pipeline completo sobre las 6 muestras (3 niveles de complejidad)
+python -m parcial3.src.main --dataset dataset --salida parcial3/resultados
+
+# Regenerar presentación PowerPoint (.pptx)
+python parcial3/presentacion/generar_pptx.py
+```
+
+### 6. Compilar Reportes y Presentaciones en LaTeX
 ```bash
 # Compilar Reporte Parcial 1
 cd parcial1 && pdflatex -interaction=nonstopmode reporte_parcial1.tex && cd ..
 
 # Compilar Reporte Parcial 2
 cd parcial2 && pdflatex -interaction=nonstopmode reporte_parcial2.tex && cd ..
+
+# Compilar Presentación Parcial 3 (Beamer)
+cd parcial3/presentacion && pdflatex -interaction=nonstopmode presentacion_parcial3.tex && cd ../..
 ```
 
 ---
@@ -183,3 +220,15 @@ Cada filtro se implementa bajo el patrón **Template Method** (`ImageFilter`) co
 4. **Agrupamiento K-Means ($K=3$):** Cuantización de color en espacio $L^*a^*b^*$ separando fondo, tejido sano y zonas lesionadas.
 
 Los resultados incluyen análisis comparativo por nivel de complejidad (Baja, Media y Alta), diagramas de flujo metodológicos y tabla cuantitativa de métricas en formato JSON y PNG.
+
+---
+
+## 🧠 Tercer Parcial — Mejora de Segmentación y Texturas (1er y 2do Orden)
+
+1. **Segmentador de Texturas — Versión A (1er Orden):** Extracción exacta por ventana ($11\times 11$, $L=32$) de media $\mu$, suavidad $R$, uniformidad $U$, entropía $E$, asimetría y curtosis + normalización Z-Score + K-Means ($K=2$) con identificación de fondo por prior de borde.
+2. **Segmentador de Texturas — Versión B (2do Orden — GLCM):** Matriz de co-ocurrencia simétrica ($11\times 11$, $L=16$, $d=1$) promediada en $\theta \in \{0^\circ, 45^\circ, 90^\circ, 135^\circ\}$ con contraste, disimilitud, homogeneidad (IDM), ASM y entropía + K-Means ($K=2$).
+3. **Esquemas Mejorados Propuestos (por Complejidad):**
+   - **Baja:** Mediana $3\times 3$ + Gaussiano $5\times 5$ $\to$ Fusión $\text{Otsu}(a^*) \cup [\text{Otsu}(S) \cap (a^*<138)]$ + morfología y relleno.
+   - **Media:** Bilateral + CLAHE($L^*$) $\to$ K-Means híbrido ($K=3$) sobre $[a^*, b^*, S, E, R]$ (sin $L^*$ crudo para invarianza a sombras) + morfología y relleno.
+   - **Alta:** Bilateral + CLAHE($L^*$) $\to$ K-Means híbrido ($K=3$) sobre $[a^*, b^*, S, E_{\text{GLCM}}, \text{IDM}]$ $\to$ Trimap morfológico $11\times 11$ + refinamiento **GrabCut** (5 iteraciones).
+4. **Presentación Entregable:** Disponible en formato **LaTeX Beamer PDF** (`parcial3/presentacion/presentacion_parcial3.pdf`) y **Microsoft PowerPoint** (`parcial3/presentacion/Presentacion_Tercer_Parcial_Segmentacion_Texturas.pptx`).

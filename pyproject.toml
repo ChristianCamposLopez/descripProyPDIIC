@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["parcial1", "parcial2"]
+packages = ["parcial1", "parcial2", "parcial3"]
 
 [build-system]
 requires = ["hatchling"]

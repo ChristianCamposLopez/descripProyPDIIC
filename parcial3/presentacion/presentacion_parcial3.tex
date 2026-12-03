@@ -1,0 +1,355 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+
+% Rutas de búsqueda de figuras (funciona desde parcial3/presentacion/ o raíz)
+\graphicspath{
+    {../resultados/}
+    {../resultados/comparaciones/}
+    {../resultados/diagramas/}
+    {../resultados/graficas/}
+    {../resultados/texturas/}
+    {parcial3/resultados/}
+    {parcial3/resultados/comparaciones/}
+    {parcial3/resultados/diagramas/}
+    {parcial3/resultados/graficas/}
+    {parcial3/resultados/texturas/}
+}
+
+% Tema y paleta institucional UTM (consistente con Parcial 2)
+\usetheme{Madrid}
+\usecolortheme{spruce}
+
+\definecolor{DarkGreen}{RGB}{26,77,46}
+\definecolor{OliveGreen}{RGB}{79,111,82}
+\definecolor{AccentOrange}{RGB}{232,110,56}
+\definecolor{SoftBg}{RGB}{242,247,244}
+
+\setbeamercolor{palette primary}{bg=DarkGreen,fg=white}
+\setbeamercolor{palette secondary}{bg=OliveGreen,fg=white}
+\setbeamercolor{palette tertiary}{bg=DarkGreen,fg=white}
+\setbeamercolor{structure}{fg=DarkGreen}
+\setbeamercolor{titlelike}{parent=palette primary}
+\setbeamercolor{block title}{bg=DarkGreen,fg=white}
+\setbeamercolor{block body}{bg=SoftBg,fg=black}
+\setbeamercolor{block title alerted}{bg=AccentOrange,fg=white}
+\setbeamercolor{block body alerted}{bg=AccentOrange!10,fg=black}
+
+\title[PDI — Tercer Parcial: Mejora y Texturas]{\textbf{Mejora de Segmentación y Segmentadores Basados en Texturas}}
+\subtitle{Esquemas Híbridos, Textura de 1er Orden (Versión A) y GLCM de 2do Orden (Versión B)\texorpdfstring{\\}{ -- }\textbf{Tercer Parcial}}
+\author[Christian J. Campos López]{
+    \textbf{Alumno:} Christian Josué Campos López \\[0.12cm]
+    \small Grupo: 902-A \\[0.12cm]
+    \small \textbf{Profesora:} Dra.\ Verónica Rodríguez López
+}
+\institute[UTM]{\textbf{Universidad Tecnológica de la Mixteca} \\ Procesamiento Digital de Imágenes}
+\date{\today}
+
+\begin{document}
+
+% -------------------------------------------------------------
+% Diapositiva 1: Portada
+% -------------------------------------------------------------
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% -------------------------------------------------------------
+% Diapositiva 2: Agenda
+% -------------------------------------------------------------
+\begin{frame}{Contenido de la Presentación}
+    \tableofcontents
+\end{frame}
+
+% =============================================================
+\section{Datos: Descripción del Conjunto de Imágenes}
+% =============================================================
+\begin{frame}{1. Datos: \textit{New Plant Diseases Dataset (Augmented)}}
+    \begin{columns}[T]
+        \begin{column}{0.42\textwidth}
+            \begin{block}{\textbf{Origen y Contenido}}
+                \small
+                \begin{itemize}
+                    \item Conjunto público de fotografías de hojas sanas y enfermas de 14 especies agrícolas (manzana, uva, maíz, papa, tomate, fresa, frambuesa, entre otras).
+                    \item Derivado de \textit{PlantVillage} con aumento de datos (rotaciones y volteos) sobre fondo de laboratorio.
+                    \item Base uniforme para aislar la hoja y posteriormente diagnosticar plagas y patologías foliares.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.56\textwidth}
+            \centering
+            \renewcommand{\arraystretch}{1.22}
+            \scriptsize
+            \begin{tabular}{@{}ll@{}}
+                \toprule
+                \textbf{Elemento} & \textbf{Descripción / Valor} \\
+                \midrule
+                Nombre del conjunto & New Plant Diseases Dataset (Augmented) \\
+                Fuente & Kaggle (\texttt{vipoooool}) / PlantVillage \\
+                Formato y tamaño & JPEG (\texttt{.jpg}), $256 \times 256$ píxeles \\
+                Espacio de color & RGB, 3 canales (24 bits/píxel) \\
+                Total de imágenes & 87,900 imágenes (0 errores de lectura) \\
+                Categorías & 38 clases etiquetadas + 1 conjunto \textit{test} \\
+                Entrenamiento & 70,295 imágenes ($\approx 80\%$) \\
+                Validación & 17,572 imágenes ($\approx 20\%$) \\
+                Prueba (\textit{test}) & 33 imágenes sin etiqueta \\
+                Muestras evaluadas P3 & 6 hojas limpias (2 por nivel de complejidad) \\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% =============================================================
+\section{Clasificación de Imágenes por Complejidad}
+% =============================================================
+\begin{frame}{2. Clasificación por Complejidad y Diagnóstico del Parcial 2}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.22}
+    \begin{tabular}{@{} >{\bfseries}p{2.0cm} p{3.6cm} p{3.7cm} p{3.9cm} @{}}
+        \toprule
+        Criterio & \textcolor{DarkGreen}{\textbf{Complejidad Baja}} & \textcolor{AccentOrange}{\textbf{Complejidad Media}} & \textbf{Complejidad Alta} \\
+        \midrule
+        Escena y fondo & Fondo neutro homogéneo, luz difusa uniforme. & Fondo liso con sombras proyectadas o gradientes de luz. & Fondo con bajo contraste o textura visible y sombras densas. \\
+        Estado foliar & Hoja sana, pigmentación verde continua. & Lesiones necróticas/oscuras y reflejos especulares. & Pérdida severa de clorofila (marrón/gris/rojo) o necrosis extensa. \\
+        Fallos en Parcial 2 & K-Means $L^*a^*b^*$ fragmenta venas por reflejos de $L^*$. & Otsu ($a^*$) perfora manchas; K-Means absorbe sombras. & Otsu ($a^*$) y K-Means colapsan (17--26 huecos, pérdida $>40\%$). \\
+        Muestras P3 & Raspberry (Sana), Potato (Sana). & Grape (Black Rot), Apple (Scab). & Corn (Gray Leaf Spot), Strawberry (Leaf Scorch). \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.25cm}
+    \begin{alertblock}{\textbf{Motivación de las Mejoras del Parcial 3}}
+        \footnotesize
+        Los métodos cromáticos puros fallan cuando la enfermedad destruye la clorofila ($a^* \ge 128$), mientras que incluir luminancia $L^*$ sin filtrar confunde sombras con la hoja. Incorporar \textbf{descriptores de textura} y \textbf{fusión cromático-textural con filtrado preservador de bordes} ataca directamente ambos problemas.
+    \end{alertblock}
+\end{frame}
+
+% =============================================================
+\section{Diagramas de Flujo, Texturas y Parámetros}
+% =============================================================
+\begin{frame}{3.1 Fundamento Matemático: Textura de 1er y 2do Orden}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{\textbf{Versión A: 1er Orden (Histograma Local $p(i)$)}}
+                \scriptsize
+                En una ventana $w \times w$ ($w=11$, $L=32$ niveles):
+                \begin{align*}
+                    \mu(S) &= \sum_i i\,p(i), \quad \sigma^2 = \sum_i (i-\mu)^2 p(i) \\
+                    R(S) &= 1 - \frac{1}{1+\sigma^2(S)}, \quad U(S) = \sum_i p^2(i) \\
+                    E(S) &= -\sum_{i=0}^{L-1} p(i)\log_2 p(i) \\
+                    \mathrm{Asim}(S) &= \frac{1}{\sigma^3}\sum_i (i-\mu)^3 p(i) \\
+                    \mathrm{Kurt}(S) &= \frac{1}{\sigma^4}\sum_i (i-\mu)^4 p(i) - 3
+                \end{align*}
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{block}{\textbf{Versión B: 2do Orden (GLCM $p(i,j)$)}}
+                \scriptsize
+                Matriz simétrica normalizada ($w=11$, $L=16$, $d=1$), promediada en $\theta \in \{0^\circ, 45^\circ, 90^\circ, 135^\circ\}$:
+                \begin{align*}
+                    \text{Contraste} &= \sum_{i,j} (i-j)^2 p(i,j) \\
+                    \text{Disimilitud} &= \sum_{i,j} |i-j|\,p(i,j) \\
+                    \text{IDM} &= \sum_{i,j} \frac{p(i,j)}{1+(i-j)^2} \\
+                    \text{ASM} &= \sum_{i,j} p(i,j)^2 \\
+                    \text{Entropía} &= -\sum_{i,j} p(i,j)\log_2 p(i,j)
+                \end{align*}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------
+% Diagrama dual Texturas A y B
+% -------------------------------------------------------------
+\begin{frame}{3.2 Diagrama de Flujo: Segmentadores de Textura (Versiones A y B)}
+    \centering
+    \includegraphics[width=0.92\textwidth,height=0.77\textheight,keepaspectratio]{flujo_texturas_AB.png}
+\end{frame}
+
+% -------------------------------------------------------------
+% Mapas visuales Versión A (1er orden)
+% -------------------------------------------------------------
+\begin{frame}{3.3 Visualización de Rasgos — Versión A (Textura de 1er Orden)}
+    \centering
+    \includegraphics[width=0.95\textwidth,height=0.77\textheight,keepaspectratio]{descriptores_orden1_corn.png}
+\end{frame}
+
+% -------------------------------------------------------------
+% Mapas visuales Versión B (2do orden GLCM)
+% -------------------------------------------------------------
+\begin{frame}{3.4 Visualización de Rasgos — Versión B (GLCM de 2do Orden)}
+    \centering
+    \includegraphics[width=0.95\textwidth,height=0.77\textheight,keepaspectratio]{descriptores_orden2_glcm_corn.png}
+\end{frame}
+
+% -------------------------------------------------------------
+% Diagrama Esquema Mejorado — Baja
+% -------------------------------------------------------------
+\begin{frame}{3.5 Esquema Mejorado: Complejidad Baja}
+    \begin{columns}[c]
+        \begin{column}{0.56\textwidth}
+            \centering
+            \includegraphics[width=\textwidth,height=0.77\textheight,keepaspectratio]{flujo_baja_p3.png}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{\textbf{Parámetros Clave}}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Mediana:} $k = 3\times 3$ (ruido impulsivo).
+                    \item \textbf{Gaussiano:} $5\times 5$, $\sigma = 1.0$.
+                    \item \textbf{Fusión Otsu:} $a^*$ invertido ($T^* \in [121, 122]$) $\cup$ Saturación $S$ ($T^* \in [83, 95]$) con guarda $a^* < 138$.
+                    \item \textbf{Morfología:} Apertura + Cierre (elipse $5\times 5$).
+                    \item \textbf{Relleno:} \texttt{floodFill} + comp.\ $\ge 15\%$.
+                    \item \textbf{Costo:} $\approx 1.3\text{ ms}$ por imagen.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------
+% Diagrama Esquema Mejorado — Media
+% -------------------------------------------------------------
+\begin{frame}{3.6 Esquema Mejorado: Complejidad Media}
+    \begin{columns}[c]
+        \begin{column}{0.56\textwidth}
+            \centering
+            \includegraphics[width=\textwidth,height=0.77\textheight,keepaspectratio]{flujo_media_p3.png}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{\textbf{Parámetros Clave}}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Bilateral:} $d=7$, $\sigma_c=50$, $\sigma_s=50$ (conserva bordes de lesiones).
+                    \item \textbf{CLAHE sobre $L^*$:} \texttt{clipLimit}=2.0, malla $8\times 8$.
+                    \item \textbf{Textura 1er orden:} $w=9$, $L=32$ ($E$ y $R$ sobre $L_{\text{eq}}$).
+                    \item \textbf{K-Means híbrido:} $K=3$, vector $[a^*, b^*, S, E, R]$ (sin $L^*$ crudo $\Rightarrow$ invarianza a sombra).
+                    \item \textbf{Pesos Z-Score:} $[1.6, 1.2, 1.4, 0.7, 0.5]$.
+                    \item \textbf{Post-proc.:} Prior de borde (8 px), open + $2\times$ close $5\times 5$, relleno, comp.\ $\ge 20\%$ ($\approx 45\text{ ms}$).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------
+% Diagrama Esquema Mejorado — Alta
+% -------------------------------------------------------------
+\begin{frame}{3.7 Esquema Mejorado: Complejidad Alta}
+    \begin{columns}[c]
+        \begin{column}{0.56\textwidth}
+            \centering
+            \includegraphics[width=\textwidth,height=0.77\textheight,keepaspectratio]{flujo_alta_p3.png}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{\textbf{Parámetros Clave}}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Bilateral:} $d=9$, $\sigma_c=65$, $\sigma_s=65$.
+                    \item \textbf{CLAHE sobre $L^*$:} \texttt{clipLimit}=2.5, malla $8\times 8$.
+                    \item \textbf{Textura GLCM:} $w=9$, $L=16$, $d=1$, $\theta=\{0^\circ,45^\circ,90^\circ,135^\circ\}$ ($E_{\text{GLCM}}$, IDM).
+                    \item \textbf{Etapa 1 (K-Means):} $K=3$, $[a^*, b^*, S, E_{\text{GLCM}}, \mathrm{IDM}]$, pesos $[1.5, 1.3, 1.5, 0.8, 0.6]$, filtro fondo $S < 55$.
+                    \item \textbf{Etapa 2 (GrabCut):} Trimap morfológico $11\times 11$, 5 iteraciones sobre imagen bilateral ($\approx 257\text{ ms}$).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% =============================================================
+\section{Resultados Obtenidos}
+% =============================================================
+\begin{frame}{4.1 Resultados — Caso 1: Complejidad Baja (Raspberry Sana)}
+    \centering
+    \includegraphics[width=0.95\textwidth,height=0.77\textheight,keepaspectratio]{caso_baja_1.png}
+\end{frame}
+
+\begin{frame}{4.2 Resultados — Caso 2: Complejidad Media (Grape Black Rot)}
+    \centering
+    \includegraphics[width=0.95\textwidth,height=0.77\textheight,keepaspectratio]{caso_media_1.png}
+\end{frame}
+
+\begin{frame}{4.3 Resultados — Caso 3: Complejidad Alta (Corn Gray Leaf Spot)}
+    \centering
+    \includegraphics[width=0.95\textwidth,height=0.77\textheight,keepaspectratio]{caso_alta_1.png}
+\end{frame}
+
+\begin{frame}{4.4 Comparativa Global — Casos Principales (3 Complejidades)}
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.77\textheight,keepaspectratio]{comparativa_global_p3.png}
+\end{frame}
+
+\begin{frame}{4.5 Validación Adicional — 3 Imágenes Extra (6 Casos en Total)}
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.77\textheight,keepaspectratio]{comparativa_adicional_p3.png}
+\end{frame}
+
+\begin{frame}{4.6 Evaluación Cuantitativa y Comparativa de Métricas}
+    \centering
+    \includegraphics[width=0.95\textwidth,height=0.45\textheight,keepaspectratio]{metricas_comparativas.png}
+    \vspace{0.1cm}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.12}
+    \begin{tabular}{@{}lrrrrr@{}}
+        \toprule
+        \textbf{Método (Promedio en 6 hojas)} & \textbf{Huecos} & \textbf{Comp.} & \textbf{Circularidad $C(S)$} & \textbf{Fisher $J_{ab}$} & \textbf{Tiempo (ms)} \\
+        \midrule
+        P2: Otsu (canal $a^*$) & 9.0 & 1.8 & 0.492 & 14.34 & 0.9 \\
+        P2: K-Means ($L^*a^*b^*$) & 9.2 & 7.3 & 0.262 & 2.17 & 56.6 \\
+        Textura A (1er orden, raw / +morf.) & 21.3 / 0.0 & 2.5 / 1.0 & 0.513 / 0.604 & 4.01 / 5.75 & 38.1 / 38.8 \\
+        Textura B (GLCM, raw / +morf.) & 21.2 / 0.0 & 9.2 / 1.0 & 0.428 / 0.513 & 2.23 / 5.30 & 101.5 / 102.3 \\
+        \textbf{Esquema Mejorado (Propuesto)} & \textbf{0.0} & \textbf{1.0} & \textbf{0.632} & \textbf{13.99} & \textbf{101.0} \\
+        \bottomrule
+    \end{tabular}
+\end{frame}
+
+\begin{frame}{4.7 Discusión Crítica y Conclusiones}
+    \begin{columns}[T]
+        \begin{column}{0.49\textwidth}
+            \begin{block}{\textbf{Hallazgos sobre Textura (Versiones A y B)}}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Fortaleza decisiva:} En hojas con pérdida grave de verde (\textit{Corn Gray Leaf Spot}), Textura A ($J_{ab}=5.15$) y Textura B ($J_{ab}=3.79$) superan ampliamente a Otsu ($2.16$) y K-Means Lab ($0.003$).
+                    \item \textbf{Versión A vs.\ Versión B:} 1er orden incluye la media local $\mu$ y es $\approx 2.7\times$ más rápido ($38\text{ ms}$ vs.\ $102\text{ ms}$); GLCM captura transiciones direccionales con menor sensibilidad a cambios globales de brillo.
+                    \item \textbf{Limitación sin color:} Zonas lisas interiores generan huecos y la ventana $11\times 11$ produce un halo de $\approx 5\text{ px}$ en el contorno.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{block}{\textbf{Aporte de los Esquemas Mejorados}}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Integridad total:} Reducción de huecos internos de $9.0$--$21.3$ a \textbf{0 huecos} y \textbf{1 componente conexa} en el 100\% de las 6 muestras.
+                    \item \textbf{Invarianza a sombras:} Al eliminar $L^*$ crudo y usar Filtro Bilateral + CLAHE + $[a^*, b^*, S, \text{textura}]$, se descartan sombras proyectadas (\textit{Grape Black Rot}, \textit{Apple Scab}).
+                    \item \textbf{Precisión perimetral:} La mayor circularidad promedio ($C(S)=0.632$) y el refinamiento GrabCut eliminan el halo de ventana en complejidad alta, dejando máscaras listas para la extracción de rasgos patológicos.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% =============================================================
+\section{Referencias}
+% =============================================================
+\begin{frame}{5. Referencias Bibliográficas}
+    \scriptsize
+    \begin{enumerate}
+        \item Gonzalez, R.\ C., \& Woods, R.\ E.\ (2018). \textit{Digital Image Processing} (4th ed.). Pearson. (Caps.\ 3, 9, 10 y 11: Filtrado espacial, Morfología, Segmentación y Descripción de texturas).
+        \item Haralick, R.\ M., Shanmugam, K., \& Dinstein, I.\ (1973). Textural features for image classification. \textit{IEEE Transactions on Systems, Man, and Cybernetics}, SMC-3(6), 610--621.
+        \item Rodríguez-López, V.\ (2026). \textit{Representación y Descripción de Objetos (PDI 2027-A)}. Notas de clase, Instituto de Computación, Universidad Tecnológica de la Mixteca.
+        \item Otsu, N.\ (1979). A threshold selection method from gray-level histograms. \textit{IEEE Trans.\ Systems, Man, and Cybernetics}, 9(1), 62--66.
+        \item Canny, J.\ (1986). A computational approach to edge detection. \textit{IEEE Trans.\ Pattern Analysis and Machine Intelligence}, PAMI-8(6), 679--698.
+        \item MacQueen, J.\ (1967). Some methods for classification and analysis of multivariate observations. \textit{Proc.\ 5th Berkeley Symp.\ Math.\ Statist.\ Prob.}, 1(14), 281--297.
+        \item Tomasi, C., \& Manduchi, R.\ (1998). Bilateral filtering for gray and color images. \textit{Proc.\ 6th IEEE ICCV}, 839--846.
+        \item Rother, C., Kolmogorov, V., \& Blake, A.\ (2004). ``GrabCut'': Interactive foreground extraction using iterated graph cuts. \textit{ACM Transactions on Graphics (SIGGRAPH)}, 23(3), 309--314.
+        \item Barbedo, J.\ G.\ A.\ (2016). A review on the main challenges in automatic plant disease identification based on visible range images. \textit{Biosystems Engineering}, 144, 52--60.
+        \item OpenCV Development Team.\ (2026). \textit{OpenCV Documentation: Image Processing (\texttt{imgproc})}. \url{https://docs.opencv.org}
+        \item Gaurav, V.\ (2019). \textit{New Plant Diseases Dataset (Augmented)}. Kaggle. \url{https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset}
+    \end{enumerate}
+\end{frame}
+
+\end{document}
